@@ -76,6 +76,10 @@ input, textarea, select { font-size: 16px; }
   text-align: center;
 }
 .app-header__brand { display: flex; flex-direction: column; gap: 2px; }
+.app-header__logo {
+  width: 58px; height: 58px; margin: 0 auto 6px;
+  border-radius: 50%; background: #fff; object-fit: contain;
+}
 .app-header__title {
   font-size: 20px;
   font-weight: 800;
@@ -474,6 +478,40 @@ input, textarea, select { font-size: 16px; }
 .sheet .chip { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: rgba(255,255,255,0.8); }
 .sheet .chip--active { background: var(--gold-3); color: var(--ink); border-color: var(--gold-3); }
 .sheet__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sheet__actions--row { flex-direction: row; }
+.sheet__actions--row > button { flex: 1; }
+
+.picker-sheet { padding-bottom: calc(20px + var(--safe-bottom)); }
+.calendar-month {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.calendar-month__label { color: var(--gold-1); font-size: 16px; font-weight: 800; }
+.calendar-month__nav {
+  width: 40px; height: 38px; border: 1px solid var(--card-border); border-radius: 12px;
+  background: rgba(255,255,255,0.06); color: var(--gold-1); font-size: 24px; cursor: pointer;
+}
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
+  text-align: center;
+}
+.calendar-grid--weekdays { margin-bottom: 8px; color: var(--text-on-dark-muted); font-size: 11px; font-weight: 700; }
+.calendar-day, .calendar-day--empty { min-width: 0; height: 40px; }
+.calendar-day {
+  border: 1px solid transparent; border-radius: 12px;
+  background: rgba(255,255,255,0.06); color: var(--text-on-dark);
+  font-size: 14px; cursor: pointer;
+}
+.calendar-day:focus-visible, .calendar-month__nav:focus-visible {
+  outline: 2px solid var(--gold-2); outline-offset: 2px;
+}
+.calendar-day--today { border-color: rgba(255,214,0,0.5); }
+.calendar-day--selected { background: var(--gold-3); color: var(--ink); font-weight: 800; }
+.time-picker-fields { display: flex; align-items: center; gap: 12px; }
+.time-picker-fields .field { margin-bottom: 4px; }
+.sheet .time-picker-fields select.field__input { color-scheme: dark; }
+.time-picker__separator { margin-top: 4px; color: var(--gold-1); font-size: 22px; font-weight: 800; }
+.field__input[readonly] { cursor: pointer; }
 
 .confirm-sheet { text-align: center; }
 .confirm-sheet__text { font-size: 15px; font-weight: 700; margin: 10px 0 6px; }
