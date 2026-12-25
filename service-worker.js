@@ -1,7 +1,7 @@
 /* service-worker.js — offline-first cache for JR Expense Management */
 'use strict';
 
-const CACHE_NAME = 'jr-expense-cache-v1';
+const CACHE_NAME = 'jr-expense-cache-v2';
 const ASSETS = [
   './',
   './index.html',
