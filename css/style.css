@@ -452,6 +452,7 @@ input, textarea, select { font-size: 16px; }
   z-index: 60;
   animation: fadeIn 0.2s ease;
 }
+.sheet-backdrop[hidden] { display: none; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .sheet {
   width: 100%;
