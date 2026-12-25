@@ -35,6 +35,7 @@
         else showView(target);
       });
     });
+    $('#btn-new-expense').addEventListener('click', openNewExpenseForm);
   }
 
   /* ---------------- Dashboard ---------------- */
