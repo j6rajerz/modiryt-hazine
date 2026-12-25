@@ -68,6 +68,122 @@
     showView('new');
   }
 
+  /* ---------------- Date / time pickers ---------------- */
+  let calendarYear;
+  let calendarMonth;
+  let calendarSelectedDate;
+
+  function isValidJalaliDate(date) {
+    if (!date || date[0] < 9 || date[0] >= 3178 || date[1] < 1 || date[1] > 12) return false;
+    return date[2] >= 1 && date[2] <= Jalali.daysInMonth(date[0], date[1]);
+  }
+
+  function renderCalendar() {
+    $('#calendar-month-label').textContent = `${Jalali.monthName(calendarMonth)} ${Utils.toFaDigits(calendarYear)}`;
+    $('#calendar-prev').disabled = calendarYear === 9 && calendarMonth === 1;
+    $('#calendar-next').disabled = calendarYear === 3177 && calendarMonth === 12;
+    const firstDay = Jalali.jalaliToGregorianDate(calendarYear, calendarMonth, 1).getDay();
+    const offset = (firstDay + 1) % 7;
+    const days = Jalali.daysInMonth(calendarYear, calendarMonth);
+    const today = Jalali.today();
+    const cells = [];
+
+    for (let i = 0; i < offset; i += 1) cells.push('<span class="calendar-day--empty" aria-hidden="true"></span>');
+    for (let day = 1; day <= days; day += 1) {
+      const isSelected = calendarSelectedDate &&
+        calendarSelectedDate[0] === calendarYear &&
+        calendarSelectedDate[1] === calendarMonth &&
+        calendarSelectedDate[2] === day;
+      const isToday = today[0] === calendarYear && today[1] === calendarMonth && today[2] === day;
+      const classes = ['calendar-day'];
+      if (isSelected) classes.push('calendar-day--selected');
+      if (isToday) classes.push('calendar-day--today');
+      cells.push(`<button class="${classes.join(' ')}" type="button" data-calendar-day="${day}"${isToday ? ' aria-label="امروز"' : ''}>${Utils.toFaDigits(day)}</button>`);
+    }
+    $('#calendar-days').innerHTML = cells.join('');
+  }
+
+  function changeCalendarMonth(offset) {
+    if ((offset < 0 && calendarYear === 9 && calendarMonth === 1) ||
+        (offset > 0 && calendarYear === 3177 && calendarMonth === 12)) return;
+    calendarMonth += offset;
+    if (calendarMonth < 1) {
+      calendarMonth = 12;
+      calendarYear -= 1;
+    } else if (calendarMonth > 12) {
+      calendarMonth = 1;
+      calendarYear += 1;
+    }
+    renderCalendar();
+  }
+
+  function chooseCalendarDate(date) {
+    $('#f-date').value = Jalali.toFaString(date);
+    $('#date-picker-backdrop').hidden = true;
+  }
+
+  function openDatePicker() {
+    const inputDate = Jalali.parseJalaliString($('#f-date').value);
+    calendarSelectedDate = isValidJalaliDate(inputDate) ? inputDate : Jalali.today();
+    calendarYear = calendarSelectedDate[0];
+    calendarMonth = calendarSelectedDate[1];
+    renderCalendar();
+    $('#date-picker-backdrop').hidden = false;
+  }
+
+  function fillTimeOptions() {
+    $('#time-hour').innerHTML = Array.from({ length: 24 }, (_, hour) =>
+      `<option value="${Utils.pad2(hour)}">${Utils.toFaDigits(Utils.pad2(hour))}</option>`).join('');
+    $('#time-minute').innerHTML = Array.from({ length: 60 }, (_, minute) =>
+      `<option value="${Utils.pad2(minute)}">${Utils.toFaDigits(Utils.pad2(minute))}</option>`).join('');
+  }
+
+  function openTimePicker() {
+    const match = Utils.toEnDigits($('#f-time').value).match(/^(\d{1,2}):(\d{2})$/);
+    const now = Utils.nowTimeString().split(':');
+    $('#time-hour').value = match ? Utils.pad2(Number(match[1])) : now[0];
+    $('#time-minute').value = match ? match[2] : now[1];
+    $('#time-picker-backdrop').hidden = false;
+  }
+
+  function wireDateTimePickers() {
+    const dateInput = $('#f-date');
+    const timeInput = $('#f-time');
+    dateInput.addEventListener('click', openDatePicker);
+    timeInput.addEventListener('click', openTimePicker);
+    [dateInput, timeInput].forEach((input) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          input === dateInput ? openDatePicker() : openTimePicker();
+        }
+      });
+    });
+
+    $('#calendar-prev').addEventListener('click', () => changeCalendarMonth(-1));
+    $('#calendar-next').addEventListener('click', () => changeCalendarMonth(1));
+    $('#calendar-days').addEventListener('click', (event) => {
+      const dayButton = event.target.closest('[data-calendar-day]');
+      if (!dayButton) return;
+      chooseCalendarDate([calendarYear, calendarMonth, Number(dayButton.dataset.calendarDay)]);
+    });
+    $('#calendar-today').addEventListener('click', () => chooseCalendarDate(Jalali.today()));
+    $('#calendar-cancel').addEventListener('click', () => { $('#date-picker-backdrop').hidden = true; });
+    $('#date-picker-backdrop').addEventListener('click', (event) => {
+      if (event.target.id === 'date-picker-backdrop') $('#date-picker-backdrop').hidden = true;
+    });
+
+    fillTimeOptions();
+    $('#time-confirm').addEventListener('click', () => {
+      $('#f-time').value = Utils.toFaDigits(`${$('#time-hour').value}:${$('#time-minute').value}`);
+      $('#time-picker-backdrop').hidden = true;
+    });
+    $('#time-cancel').addEventListener('click', () => { $('#time-picker-backdrop').hidden = true; });
+    $('#time-picker-backdrop').addEventListener('click', (event) => {
+      if (event.target.id === 'time-picker-backdrop') $('#time-picker-backdrop').hidden = true;
+    });
+  }
+
   function openEditExpenseForm(id) {
     const exp = Expenses.byId(id);
     if (!exp) return;
@@ -84,6 +200,8 @@
   }
 
   function wireExpenseForm() {
+    wireDateTimePickers();
+
     $('#f-amount').addEventListener('input', (e) => {
       const raw = Utils.parseAmountInput(e.target.value);
       e.target.value = raw ? Utils.formatCurrency(raw) : '';
