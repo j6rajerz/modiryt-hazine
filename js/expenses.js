@@ -15,7 +15,7 @@ const Expenses = (() => {
 
   function all() { return cache; }
 
-  function buildExpense({ id, title, amount, dateJalali, time, description }) {
+  function buildExpense({ id, title, amount, dateJalali, time, description, bank }) {
     const now = new Date();
     const [jy, jm, jd] = Jalali.parseJalaliString(dateJalali) || Jalali.today();
     return {
@@ -26,6 +26,7 @@ const Expenses = (() => {
       dateGregorian: Jalali.jalaliToGregorianDate(jy, jm, jd).toISOString().slice(0, 10),
       time: time || Utils.nowTimeString(),
       description: (description || '').trim(),
+      bank: bank || '',
       createdAt: id ? (cache.find(e => e.id === id) || {}).createdAt || now.toISOString() : now.toISOString(),
       updatedAt: now.toISOString(),
     };
@@ -48,6 +49,7 @@ const Expenses = (() => {
       dateGregorian: item.dateGregorian,
       time: item.time,
       description: item.description || '',
+      bank: item.bank || '',
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
     }));
