@@ -196,6 +196,7 @@
     $('#f-date').value = Utils.toFaDigits(exp.dateJalali);
     $('#f-time').value = Utils.toFaDigits(exp.time);
     $('#f-desc').value = exp.description || '';
+    $('#f-bank').value = exp.bank || '';
     $('#form-error').hidden = true;
     showView('new');
   }
@@ -223,6 +224,7 @@
       const dateStr = $('#f-date').value.trim();
       const time = Utils.toFaDigits($('#f-time').value.trim() || Utils.nowTimeString());
       const description = $('#f-desc').value.trim();
+      const bank = $('#f-bank').value;
 
       if (!title) { showFormError('لطفاً نام هزینه را وارد کنید.'); return; }
       if (!amount || amount <= 0) { showFormError('لطفاً مبلغ معتبر وارد کنید.'); return; }
@@ -233,10 +235,10 @@
       try {
         const editingId = Expenses.getEditingId();
         if (editingId) {
-          await Expenses.update(editingId, { title, amount, dateJalali: dateStr, time, description });
+          await Expenses.update(editingId, { title, amount, dateJalali: dateStr, time, description, bank });
           Utils.toast('هزینه با موفقیت ویرایش شد.');
         } else {
-          await Expenses.create({ title, amount, dateJalali: dateStr, time, description });
+          await Expenses.create({ title, amount, dateJalali: dateStr, time, description, bank });
           Utils.toast('هزینه با موفقیت ثبت شد.');
         }
         Expenses.setEditingId(null);
@@ -263,6 +265,7 @@
           <span class="expense-card__amount">${Utils.formatCurrency(exp.amount)} تومان</span>
         </div>
         <span class="expense-card__meta">${Utils.toFaDigits(exp.dateJalali)} — ${Utils.toFaDigits(exp.time)}</span>
+        ${exp.bank ? `<span class="expense-card__meta">${Utils.escapeHtml(exp.bank)}</span>` : ''}
         ${exp.description ? `<span class="expense-card__desc">${Utils.escapeHtml(exp.description)}</span>` : ''}
         <div class="expense-card__actions">
           <button class="act-view" data-action="view" type="button">مشاهده</button>
