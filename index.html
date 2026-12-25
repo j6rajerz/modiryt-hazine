@@ -23,6 +23,7 @@
   <!-- Header -->
   <header class="app-header">
     <div class="app-header__brand">
+      <img class="app-header__logo" src="icons/icon-192.png" alt="لوگوی مدیریت هزینه‌های JR">
       <span class="app-header__title">مدیریت هزینه‌های JR</span>
       <span class="app-header__subtitle">مدیریت هوشمند هزینه‌های روزانه</span>
     </div>
@@ -101,11 +102,11 @@
         <div class="field-row">
           <label class="field">
             <span class="field__label">تاریخ</span>
-            <input class="field__input" id="f-date" type="text" placeholder="۱۴۰۵/۰۵/۲۴" required>
+            <input class="field__input" id="f-date" type="text" placeholder="۱۴۰۵/۰۵/۲۴" readonly required aria-haspopup="dialog" aria-controls="date-picker-backdrop">
           </label>
           <label class="field">
             <span class="field__label">ساعت</span>
-            <input class="field__input" id="f-time" type="text" placeholder="۱۴:۳۵" required>
+            <input class="field__input" id="f-time" type="text" placeholder="۱۴:۳۵" readonly required aria-haspopup="dialog" aria-controls="time-picker-backdrop">
           </label>
         </div>
         <button class="link-btn" id="btn-refresh-time" type="button">به‌روزرسانی به زمان الان</button>
@@ -282,6 +283,50 @@
     <div class="sheet__actions">
       <button class="btn-primary" id="btn-apply-filters" type="button">اعمال فیلتر</button>
       <button class="btn-secondary" id="btn-clear-filters" type="button">پاک کردن فیلترها</button>
+    </div>
+  </div>
+</div>
+
+<!-- Jalali date picker -->
+<div class="sheet-backdrop" id="date-picker-backdrop" hidden>
+  <div class="sheet picker-sheet" id="date-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="date-picker-title">
+    <div class="sheet__handle"></div>
+    <h3 class="sheet__title" id="date-picker-title">انتخاب تاریخ شمسی</h3>
+    <div class="calendar-month">
+      <button class="calendar-month__nav" id="calendar-prev" type="button" aria-label="ماه قبل">‹</button>
+      <span class="calendar-month__label" id="calendar-month-label"></span>
+      <button class="calendar-month__nav" id="calendar-next" type="button" aria-label="ماه بعد">›</button>
+    </div>
+    <div class="calendar-grid calendar-grid--weekdays" aria-hidden="true">
+      <span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span>
+    </div>
+    <div class="calendar-grid" id="calendar-days"></div>
+    <div class="sheet__actions sheet__actions--row">
+      <button class="btn-primary" id="calendar-today" type="button">امروز</button>
+      <button class="btn-secondary" id="calendar-cancel" type="button">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Time picker -->
+<div class="sheet-backdrop" id="time-picker-backdrop" hidden>
+  <div class="sheet picker-sheet" role="dialog" aria-modal="true" aria-labelledby="time-picker-title">
+    <div class="sheet__handle"></div>
+    <h3 class="sheet__title" id="time-picker-title">انتخاب ساعت و دقیقه</h3>
+    <div class="time-picker-fields">
+      <label class="field">
+        <span class="field__label">ساعت</span>
+        <select class="field__input" id="time-hour"></select>
+      </label>
+      <span class="time-picker__separator">:</span>
+      <label class="field">
+        <span class="field__label">دقیقه</span>
+        <select class="field__input" id="time-minute"></select>
+      </label>
+    </div>
+    <div class="sheet__actions sheet__actions--row">
+      <button class="btn-primary" id="time-confirm" type="button">تأیید</button>
+      <button class="btn-secondary" id="time-cancel" type="button">انصراف</button>
     </div>
   </div>
 </div>
