@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151312">
+<meta name="description" content="مدیریت هوشمند هزینه‌های روزانه با ثبت صوتی و تقویم شمسی">
+<title>مدیریت هزینه‌های JR</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="toast-host" class="toast-host" aria-live="polite"></div>
+
+<div class="app-shell">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <span class="app-header__title">مدیریت هزینه‌های JR</span>
+      <span class="app-header__subtitle">مدیریت هوشمند هزینه‌های روزانه</span>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main">
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view view--active" id="view-dashboard" data-view="dashboard">
+      <div class="stat-grid">
+        <div class="stat-card stat-card--anim" style="--delay:0ms">
+          <span class="stat-card__label">هزینه‌های امروز</span>
+          <span class="stat-card__value" id="stat-today-count">۰</span>
+          <span class="stat-card__hint">مورد ثبت‌شده</span>
+        </div>
+        <div class="stat-card stat-card--anim" style="--delay:60ms">
+          <span class="stat-card__label">جمع امروز</span>
+          <span class="stat-card__value" id="stat-today-total">۰</span>
+          <span class="stat-card__hint">تومان</span>
+        </div>
+        <div class="stat-card stat-card--anim" style="--delay:120ms">
+          <span class="stat-card__label">این ماه</span>
+          <span class="stat-card__value" id="stat-month-total">۰</span>
+          <span class="stat-card__hint">تومان</span>
+        </div>
+        <div class="stat-card stat-card--anim" style="--delay:180ms">
+          <span class="stat-card__label">همه هزینه‌ها</span>
+          <span class="stat-card__value" id="stat-all-count">۰</span>
+          <span class="stat-card__hint">رکورد ذخیره‌شده</span>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-primary--glow" id="btn-new-expense" type="button">
+        <span class="btn-primary__icon">＋</span>
+        <span>هزینه جدید</span>
+      </button>
+
+      <button class="btn-voice" id="btn-voice-open" type="button">
+        <span class="btn-voice__glow"></span>
+        <span class="btn-voice__icon">🎙</span>
+        <span class="btn-voice__label">ثبت هزینه با صدا</span>
+      </button>
+
+      <div class="quick-links">
+        <button class="quick-link" data-nav="list" type="button">
+          <span class="quick-link__icon">🧾</span>
+          <span>هزینه‌های انجام‌شده</span>
+        </button>
+        <button class="quick-link" data-nav="reports" type="button">
+          <span class="quick-link__icon">📊</span>
+          <span>گزارش هزینه‌ها</span>
+        </button>
+      </div>
+
+      <div id="dashboard-recent"></div>
+    </section>
+
+    <!-- ================= NEW / EDIT EXPENSE ================= -->
+    <section class="view" id="view-new" data-view="new">
+      <div class="screen-head">
+        <button class="icon-btn" data-nav="dashboard" type="button" aria-label="بازگشت">‹</button>
+        <h2 id="new-expense-title">هزینه جدید</h2>
+      </div>
+
+      <form id="expense-form" class="form" novalidate>
+        <label class="field">
+          <span class="field__label">نام هزینه / خرید</span>
+          <input class="field__input" id="f-title" type="text" placeholder="مثلاً: مرغ" required>
+        </label>
+
+        <label class="field">
+          <span class="field__label">مبلغ (تومان)</span>
+          <input class="field__input field__input--amount" id="f-amount" type="text" inputmode="numeric" placeholder="۴۵۰۰۰۰۰" required>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">تاریخ</span>
+            <input class="field__input" id="f-date" type="text" placeholder="۱۴۰۵/۰۵/۲۴" required>
+          </label>
+          <label class="field">
+            <span class="field__label">ساعت</span>
+            <input class="field__input" id="f-time" type="text" placeholder="۱۴:۳۵" required>
+          </label>
+        </div>
+        <button class="link-btn" id="btn-refresh-time" type="button">به‌روزرسانی به زمان الان</button>
+
+        <label class="field">
+          <span class="field__label">توضیحات (اختیاری)</span>
+          <textarea class="field__input" id="f-desc" rows="2" placeholder="مثلاً: خرید مرغ برای منزل"></textarea>
+        </label>
+
+        <p class="field-error" id="form-error" hidden></p>
+
+        <button class="btn-primary" type="submit" id="btn-save-expense">ثبت هزینه</button>
+      </form>
+    </section>
+
+    <!-- ================= LIST ================= -->
+    <section class="view" id="view-list" data-view="list">
+      <div class="screen-head">
+        <button class="icon-btn" data-nav="dashboard" type="button" aria-label="بازگشت">‹</button>
+        <h2>هزینه‌های انجام‌شده</h2>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="جستجو بر اساس نام، مبلغ یا تاریخ..." class="search-bar__input">
+        <button class="search-bar__filter-btn" id="btn-open-filters" type="button" aria-label="فیلترها">⚙</button>
+      </div>
+
+      <div class="sort-row">
+        <select id="sort-select" class="sort-select">
+          <option value="newest">جدیدترین</option>
+          <option value="oldest">قدیمی‌ترین</option>
+          <option value="highest">بیشترین مبلغ</option>
+          <option value="lowest">کمترین مبلغ</option>
+        </select>
+        <span class="result-count" id="result-count">۰ هزینه پیدا شد</span>
+      </div>
+
+      <div id="expense-list" class="expense-list"></div>
+      <div id="list-empty-state" class="empty-state" hidden>
+        <div class="empty-state__icon">🧾</div>
+        <p class="empty-state__title">هنوز هزینه‌ای ثبت نشده است</p>
+        <p class="empty-state__hint">اولین هزینه خود را ثبت کنید</p>
+        <button class="btn-primary" data-nav="new" type="button">＋ هزینه جدید</button>
+      </div>
+    </section>
+
+    <!-- ================= REPORTS ================= -->
+    <section class="view" id="view-reports" data-view="reports">
+      <div class="screen-head">
+        <button class="icon-btn" data-nav="dashboard" type="button" aria-label="بازگشت">‹</button>
+        <h2>گزارش هزینه‌ها</h2>
+      </div>
+
+      <div class="chip-row" id="report-presets">
+        <button class="chip chip--active" data-preset="day" type="button">امروز</button>
+        <button class="chip" data-preset="week" type="button">این هفته</button>
+        <button class="chip" data-preset="month" type="button">این ماه</button>
+        <button class="chip" data-preset="all" type="button">همه</button>
+        <button class="chip" data-preset="custom" type="button">بازه دلخواه</button>
+      </div>
+
+      <div class="field-row" id="report-custom-range" hidden>
+        <label class="field">
+          <span class="field__label">از تاریخ</span>
+          <input class="field__input" id="report-from" type="text" placeholder="۱۴۰۵/۰۵/۰۱">
+        </label>
+        <label class="field">
+          <span class="field__label">تا تاریخ</span>
+          <input class="field__input" id="report-to" type="text" placeholder="۱۴۰۵/۰۵/۲۴">
+        </label>
+      </div>
+
+      <div class="report-period" id="report-period-label"></div>
+
+      <div class="stat-grid stat-grid--report">
+        <div class="stat-card"><span class="stat-card__label">تعداد خریدها</span><span class="stat-card__value" id="rp-count">۰</span></div>
+        <div class="stat-card"><span class="stat-card__label">مجموع هزینه</span><span class="stat-card__value" id="rp-total">۰</span></div>
+        <div class="stat-card"><span class="stat-card__label">میانگین هزینه</span><span class="stat-card__value" id="rp-avg">۰</span></div>
+        <div class="stat-card"><span class="stat-card__label">بیشترین هزینه</span><span class="stat-card__value" id="rp-max">۰</span></div>
+        <div class="stat-card"><span class="stat-card__label">کمترین هزینه</span><span class="stat-card__value" id="rp-min">۰</span></div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-card__title">روند هزینه روزانه</h3>
+        <canvas id="chart-daily" class="chart-canvas"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-card__title">پرهزینه‌ترین اقلام</h3>
+        <canvas id="chart-items" class="chart-canvas chart-canvas--items"></canvas>
+      </div>
+
+      <button class="btn-secondary" id="btn-export-png" type="button">📷 خروجی PNG</button>
+
+      <h3 class="section-title">جزئیات هزینه‌ها</h3>
+      <div id="report-list" class="expense-list"></div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="screen-head">
+        <button class="icon-btn" data-nav="dashboard" type="button" aria-label="بازگشت">‹</button>
+        <h2>تنظیمات</h2>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-row">
+          <span>اطلاعات برنامه</span>
+          <span class="settings-row__value">مدیریت هزینه‌های JR — نسخه ۱.۰</span>
+        </div>
+        <div class="settings-row">
+          <span>تعداد هزینه‌های ثبت‌شده</span>
+          <span class="settings-row__value" id="settings-count">۰</span>
+        </div>
+      </div>
+
+      <button class="btn-danger" id="btn-clear-all" type="button">پاک کردن تمام اطلاعات</button>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <button class="bottom-nav__item bottom-nav__item--active" data-nav="dashboard" type="button">
+      <span class="bottom-nav__icon">🏠</span><span>داشبورد</span>
+    </button>
+    <button class="bottom-nav__item" data-nav="list" type="button">
+      <span class="bottom-nav__icon">🧾</span><span>هزینه‌ها</span>
+    </button>
+    <button class="bottom-nav__item" data-nav="reports" type="button">
+      <span class="bottom-nav__icon">📊</span><span>گزارش‌ها</span>
+    </button>
+    <button class="bottom-nav__item" data-nav="settings" type="button">
+      <span class="bottom-nav__icon">⚙</span><span>تنظیمات</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Filter Sheet -->
+<div class="sheet-backdrop" id="filter-backdrop" hidden>
+  <div class="sheet" id="filter-sheet">
+    <div class="sheet__handle"></div>
+    <h3 class="sheet__title">فیلترها</h3>
+    <label class="field">
+      <span class="field__label">نوع خرید / عنوان</span>
+      <input class="field__input" id="filter-title" type="text">
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span class="field__label">حداقل مبلغ</span>
+        <input class="field__input" id="filter-min" type="text" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span class="field__label">حداکثر مبلغ</span>
+        <input class="field__input" id="filter-max" type="text" inputmode="numeric">
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span class="field__label">تاریخ شروع</span>
+        <input class="field__input" id="filter-from" type="text" placeholder="۱۴۰۵/۰۵/۰۱">
+      </label>
+      <label class="field">
+        <span class="field__label">تاریخ پایان</span>
+        <input class="field__input" id="filter-to" type="text" placeholder="۱۴۰۵/۰۵/۲۴">
+      </label>
+    </div>
+    <div class="chip-row">
+      <button class="chip" data-quick="today" type="button">امروز</button>
+      <button class="chip" data-quick="week" type="button">این هفته</button>
+      <button class="chip" data-quick="month" type="button">این ماه</button>
+      <button class="chip chip--active" data-quick="all" type="button">همه</button>
+    </div>
+    <div class="sheet__actions">
+      <button class="btn-primary" id="btn-apply-filters" type="button">اعمال فیلتر</button>
+      <button class="btn-secondary" id="btn-clear-filters" type="button">پاک کردن فیلترها</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voice Modal -->
+<div class="sheet-backdrop" id="voice-backdrop" hidden>
+  <div class="sheet voice-sheet" id="voice-sheet">
+    <div class="sheet__handle"></div>
+
+    <div id="voice-step-record" class="voice-step">
+      <div class="mic-orb" id="mic-orb">
+        <span class="mic-orb__pulse"></span>
+        <span class="mic-orb__icon">🎙</span>
+      </div>
+      <p class="voice-status" id="voice-status">برای شروع صحبت، دکمه را بزنید</p>
+      <p class="voice-timer" id="voice-timer" hidden>۰۰:۰۰</p>
+      <div class="voice-live-text" id="voice-live-text"></div>
+      <div class="sheet__actions">
+        <button class="btn-primary" id="btn-voice-toggle" type="button">شروع ضبط</button>
+        <button class="btn-secondary" id="btn-voice-cancel" type="button">لغو</button>
+      </div>
+      <p class="voice-unsupported" id="voice-unsupported" hidden>تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود. لطفاً هزینه را به‌صورت دستی ثبت کنید.</p>
+    </div>
+
+    <div id="voice-step-preview" class="voice-step" hidden>
+      <p class="voice-status">متن تشخیص داده‌شده:</p>
+      <textarea id="voice-transcript" class="field__input voice-transcript" rows="4"></textarea>
+      <div class="sheet__actions">
+        <button class="btn-primary" id="btn-voice-confirm">تأیید و ثبت</button>
+        <button class="btn-secondary" id="btn-voice-back">ویرایش متن</button>
+        <button class="btn-secondary" id="btn-voice-cancel-2">لغو</button>
+      </div>
+    </div>
+
+    <div id="voice-step-parsed" class="voice-step" hidden>
+      <p class="voice-status">پیش‌نمایش هزینه‌های شناسایی‌شده:</p>
+      <div id="voice-parsed-list" class="voice-parsed-list"></div>
+      <p class="voice-parsed-empty" id="voice-parsed-empty" hidden>هیچ هزینه‌ای شناسایی نشد. لطفاً متن را ویرایش کنید.</p>
+      <div class="sheet__actions">
+        <button class="btn-primary" id="btn-voice-final-confirm">تأیید نهایی و ثبت</button>
+        <button class="btn-secondary" id="btn-voice-reedit">ویرایش متن</button>
+        <button class="btn-secondary" id="btn-voice-cancel-3">لغو</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="sheet-backdrop" id="confirm-backdrop" hidden>
+  <div class="sheet confirm-sheet">
+    <p class="confirm-sheet__text" id="confirm-text">آیا از حذف این هزینه مطمئن هستید؟</p>
+    <div class="sheet__actions">
+      <button class="btn-danger" id="btn-confirm-yes">حذف</button>
+      <button class="btn-secondary" id="btn-confirm-no">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/jalali.js"></script>
+<script src="js/database.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
